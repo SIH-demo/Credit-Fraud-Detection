@@ -5,177 +5,982 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="CreditGuard - Credit Card Fraud Detection System">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="CreditGuard helps financial teams detect suspicious transactions, assess fraud risk, and manage investigations.">
+    <meta name="theme-color" content="#0b1220">
 
-    <title>CreditGuard | Fraud Detection System</title>
+    <title>CreditGuard | Intelligent Fraud Detection</title>
 
     <style>
+        :root {
+            --bg: #0b1220;
+            --surface: #111c2e;
+            --surface-light: #17243a;
+            --primary: #4f8cff;
+            --primary-hover: #3475ed;
+            --text: #f8fafc;
+            --muted: #9aabc2;
+            --border: rgba(148, 163, 184, 0.16);
+            --success: #35c99a;
+            --radius: 18px;
+        }
+
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
         }
 
         body {
-            margin: 0;
-            min-height: 100vh;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: min(1160px, calc(100% - 48px));
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 18, 32, 0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            min-height: 76px;
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            background: #f1f5f9;
-            color: #0f172a;
-            font-family: Arial, sans-serif;
+            gap: 24px;
         }
 
-        .loading-container {
-            text-align: center;
-            padding: 30px;
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: -0.7px;
         }
 
-        .logo {
-            font-size: 32px;
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: rgba(79, 140, 255, 0.15);
+            border: 1px solid rgba(79, 140, 255, 0.35);
+            border-radius: 11px;
+            color: #78a9ff;
+            font-size: 20px;
+        }
+
+        .brand span:last-child {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            font-size: 13px;
+            color: var(--muted);
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 19px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 650;
+            transition: 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border);
+            color: #dbe6f5;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Hero */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 100px 0 105px;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 550px;
+            height: 550px;
+            right: -160px;
+            top: -180px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.16), transparent 68%);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 0.95fr;
+            align-items: center;
+            gap: 65px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 12px;
+            border: 1px solid rgba(79, 140, 255, 0.3);
+            background: rgba(79, 140, 255, 0.09);
+            color: #91b8ff;
+            border-radius: 30px;
+            font-size: 11px;
             font-weight: 700;
-            color: #2563eb;
-            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
-        .subtitle {
-            color: #64748b;
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            margin-top: 25px;
+            font-size: clamp(42px, 5.2vw, 64px);
+            line-height: 1.1;
+            letter-spacing: -2.8px;
+            font-weight: 780;
+        }
+
+        .hero h1 span {
+            color: #6da0ff;
+        }
+
+        .hero-description {
+            max-width: 510px;
+            margin-top: 23px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.85;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 32px;
+        }
+
+        .hero-actions .btn {
+            min-height: 49px;
+            padding: 0 23px;
+        }
+
+        .hero-note {
+            margin-top: 22px;
+            color: #71839c;
+            font-size: 12px;
+        }
+
+        /* Dashboard illustration */
+
+        .dashboard-preview {
+            position: relative;
+            padding: 19px;
+            background: linear-gradient(145deg, #192940, #101b2d);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+            transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);
+        }
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 17px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .preview-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .preview-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--success);
+            font-size: 10px;
+        }
+
+        .preview-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .preview-label {
+            margin: 18px 0 11px;
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .preview-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .preview-card {
+            padding: 13px 10px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+        }
+
+        .preview-card small {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .preview-card strong {
+            display: block;
+            margin-top: 8px;
             font-size: 14px;
         }
 
-        .loader {
-            width: 38px;
-            height: 38px;
-            margin: 25px auto 0;
-            border: 4px solid #dbeafe;
-            border-top-color: #2563eb;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+        .preview-chart {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border);
+            border-radius: 12px;
         }
 
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
+        .chart-heading {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+        }
+
+        .chart-heading span:last-child {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .chart-bars {
+            height: 100px;
+            margin-top: 17px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            gap: 9px;
+            border-bottom: 1px solid var(--border);
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent 24px,
+                rgba(148, 163, 184, 0.09) 25px
+            );
+        }
+
+        .chart-bars span {
+            width: 9%;
+            min-width: 12px;
+            border-radius: 5px 5px 0 0;
+            background: linear-gradient(to top, #2865d5, #73a7ff);
+        }
+
+        .preview-transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 10px;
+        }
+
+        .preview-transaction:last-child {
+            border-bottom: 0;
+        }
+
+        .risk-pill {
+            padding: 4px 9px;
+            border-radius: 20px;
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            font-size: 9px;
+        }
+
+        .risk-pill.high {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fb8585;
+        }
+
+        /* Section common */
+
+        .section {
+            padding: 92px 0;
+        }
+
+        .section-heading {
+            max-width: 650px;
+            margin: 0 auto 48px;
+            text-align: center;
+        }
+
+        .section-tag {
+            color: #76a5ff;
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 {
+            margin-top: 13px;
+            font-size: clamp(29px, 4vw, 40px);
+            letter-spacing: -1.3px;
+            line-height: 1.2;
+        }
+
+        .section-heading p {
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Features */
+
+        .features {
+            background: #0e1929;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .feature-card {
+            padding: 25px 21px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(79, 140, 255, 0.55);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: rgba(79, 140, 255, 0.12);
+            color: #83adff;
+            font-size: 22px;
+        }
+
+        .feature-card h3 {
+            margin-top: 21px;
+            font-size: 16px;
+        }
+
+        .feature-card p {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* Workflow */
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        .workflow-step {
+            position: relative;
+            padding: 5px 4px;
+        }
+
+        .step-number {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(79, 140, 255, 0.13);
+            color: #83adff;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .workflow-step h3 {
+            margin-top: 19px;
+            font-size: 15px;
+        }
+
+        .workflow-step p {
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* CTA */
+
+        .cta {
+            padding: 30px 0 95px;
+        }
+
+        .cta-panel {
+            padding: 55px 30px;
+            text-align: center;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(79, 140, 255, 0.2), transparent 65%),
+                #14233a;
+            border: 1px solid rgba(79, 140, 255, 0.24);
+            border-radius: 22px;
+        }
+
+        .cta-panel h2 {
+            font-size: clamp(27px, 4vw, 38px);
+            letter-spacing: -1px;
+        }
+
+        .cta-panel p {
+            max-width: 550px;
+            margin: 14px auto 25px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Footer */
+
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 28px 0;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .footer p {
+            color: #8292a9;
+            font-size: 11px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 22px;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 950px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+
+            .hero-content {
+                max-width: 680px;
+            }
+
+            .dashboard-preview {
+                max-width: 620px;
+                width: 100%;
+                margin: 0 auto;
+                transform: none;
+            }
+
+            .feature-grid,
+            .workflow-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                gap: 17px;
             }
         }
 
-        .error {
-            color: #dc2626;
-            margin-top: 20px;
-            font-size: 14px;
-        }
+        @media (max-width: 650px) {
+            .container {
+                width: min(100% - 32px, 1160px);
+            }
 
-        .retry-button {
-            margin-top: 15px;
-            padding: 10px 18px;
-            border: 0;
-            border-radius: 6px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
+            .nav-inner {
+                min-height: 68px;
+                flex-wrap: wrap;
+                padding: 12px 0;
+                gap: 12px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: space-between;
+                padding: 7px 0 2px;
+                gap: 10px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+            }
+
+            .nav-actions {
+                gap: 7px;
+            }
+
+            .nav-actions .btn {
+                min-height: 36px;
+                padding: 0 11px;
+                font-size: 11px;
+            }
+
+            .hero {
+                padding: 65px 0 75px;
+            }
+
+            .hero h1 {
+                font-size: 43px;
+                letter-spacing: -2px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .section {
+                padding: 70px 0;
+            }
+
+            .feature-grid,
+            .workflow-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card {
+                padding: 22px;
+            }
+
+            .preview-cards {
+                gap: 6px;
+            }
+
+            .preview-card {
+                padding: 10px 7px;
+            }
+
+            .preview-card strong {
+                font-size: 12px;
+            }
+
+            .cta {
+                padding-bottom: 70px;
+            }
+
+            .cta-panel {
+                padding: 40px 20px;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <main class="loading-container">
-        <div class="logo">CreditGuard</div>
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="container nav-inner">
 
-        <p class="subtitle">
-            Credit Card Fraud Detection System
-        </p>
+            <a href="#home" class="brand" aria-label="CreditGuard Home">
+                <span class="brand-icon">⬡</span>
+                Credit<span>Guard</span>
+            </a>
 
-        <div class="loader" id="loader"></div>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#about">About</a>
+            </nav>
 
-        <p class="subtitle" id="statusMessage">
-            Initializing application...
-        </p>
+            <div class="nav-actions">
+                <a href="auth/login.html" class="btn btn-outline">Login</a>
+                <a href="auth/register.html" class="btn btn-primary">Get Started</a>
+            </div>
 
-        <div id="errorMessage" class="error" hidden>
-            Unable to open the application.
-            <br>
-            Please try again.
         </div>
+    </header>
 
-        <button
-            type="button"
-            class="retry-button"
-            id="retryButton"
-            hidden
-            onclick="window.location.reload()"
-        >
-            Retry
-        </button>
+    <main>
+
+        <!-- Hero -->
+        <section class="hero" id="home">
+            <div class="container hero-grid">
+
+                <div class="hero-content">
+
+                    <div class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        Intelligent Fraud Detection
+                    </div>
+
+                    <h1>
+                        Detect Fraud.<br>
+                        <span>Protect Trust.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        CreditGuard helps financial teams identify suspicious
+                        transactions, assess fraud risk, and manage investigations
+                        through one centralized platform.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="auth/register.html" class="btn btn-primary">
+                            Get Started &nbsp; →
+                        </a>
+
+                        <a href="#features" class="btn btn-outline">
+                            Explore Features
+                        </a>
+                    </div>
+
+                    <p class="hero-note">
+                        Intelligent transaction analysis. Clear risk insights.
+                        Better investigation workflows.
+                    </p>
+
+                </div>
+
+                <!-- Illustrative product preview -->
+                <div class="dashboard-preview" aria-label="Illustrative CreditGuard dashboard preview">
+
+                    <div class="preview-top">
+                        <div class="preview-title">CreditGuard Overview</div>
+                        <div class="preview-status">System Online</div>
+                    </div>
+
+                    <div class="preview-label">Transaction Monitoring</div>
+
+                    <div class="preview-cards">
+                        <div class="preview-card">
+                            <small>Transactions</small>
+                            <strong>Monitoring</strong>
+                        </div>
+
+                        <div class="preview-card">
+                            <small>Risk Analysis</small>
+                            <strong>Active</strong>
+                        </div>
+
+                        <div class="preview-card">
+                            <small>Investigations</small>
+                            <strong>Tracking</strong>
+                        </div>
+                    </div>
+
+                    <div class="preview-chart">
+                        <div class="chart-heading">
+                            <strong>Transaction Activity</strong>
+                            <span>Illustrative preview</span>
+                        </div>
+
+                        <div class="chart-bars" aria-hidden="true">
+                            <span style="height: 35%"></span>
+                            <span style="height: 57%"></span>
+                            <span style="height: 43%"></span>
+                            <span style="height: 78%"></span>
+                            <span style="height: 61%"></span>
+                            <span style="height: 91%"></span>
+                            <span style="height: 70%"></span>
+                            <span style="height: 84%"></span>
+                        </div>
+                    </div>
+
+                    <div class="preview-label">Risk Assessment Preview</div>
+
+                    <div class="preview-transaction">
+                        <span>Transaction analysis</span>
+                        <span class="risk-pill">Medium Risk</span>
+                    </div>
+
+                    <div class="preview-transaction">
+                        <span>Suspicious activity review</span>
+                        <span class="risk-pill high">High Risk</span>
+                    </div>
+
+                    <div class="preview-transaction">
+                        <span>Transaction monitoring</span>
+                        <span class="risk-pill">Under Review</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="section features" id="features">
+            <div class="container">
+
+                <div class="section-heading">
+                    <span class="section-tag">Platform Features</span>
+                    <h2>Everything you need to manage fraud risk</h2>
+                    <p>
+                        From individual transaction analysis to investigation
+                        management, CreditGuard brings essential fraud operations
+                        together.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+
+                    <article class="feature-card">
+                        <div class="feature-icon">⌕</div>
+                        <h3>Fraud Prediction</h3>
+                        <p>
+                            Analyze individual transactions and receive risk
+                            scores, risk classifications, and prediction
+                            explanations.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">▤</div>
+                        <h3>Batch Analysis</h3>
+                        <p>
+                            Upload transaction datasets, process multiple
+                            records, and review batch results and errors.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">◎</div>
+                        <h3>Investigations</h3>
+                        <p>
+                            Review high-risk transactions, manage investigation
+                            status, record findings, and track case history.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">▥</div>
+                        <h3>Reports & Analytics</h3>
+                        <p>
+                            Monitor transaction activity, understand risk
+                            distributions, review batch reports, and download
+                            results.
+                        </p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow -->
+        <section class="section" id="how-it-works">
+            <div class="container">
+
+                <div class="section-heading">
+                    <span class="section-tag">How It Works</span>
+                    <h2>A straightforward fraud analysis workflow</h2>
+                    <p>
+                        CreditGuard helps your team move from transaction
+                        analysis to informed investigation.
+                    </p>
+                </div>
+
+                <div class="workflow-grid">
+
+                    <article class="workflow-step">
+                        <div class="step-number">01</div>
+                        <h3>Submit Transactions</h3>
+                        <p>
+                            Analyze a single transaction or upload a batch
+                            of transaction records.
+                        </p>
+                    </article>
+
+                    <article class="workflow-step">
+                        <div class="step-number">02</div>
+                        <h3>Analyze Risk</h3>
+                        <p>
+                            The fraud detection model evaluates transactions
+                            and generates risk predictions.
+                        </p>
+                    </article>
+
+                    <article class="workflow-step">
+                        <div class="step-number">03</div>
+                        <h3>Review Results</h3>
+                        <p>
+                            Explore prediction results, risk classifications,
+                            explanations, and reports.
+                        </p>
+                    </article>
+
+                    <article class="workflow-step">
+                        <div class="step-number">04</div>
+                        <h3>Manage Cases</h3>
+                        <p>
+                            Review high-risk cases, update investigation
+                            details, and maintain case history.
+                        </p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- About / CTA -->
+        <section class="cta" id="about">
+            <div class="container">
+                <div class="cta-panel">
+
+                    <span class="section-tag">Take Control of Fraud Risk</span>
+
+                    <h2>Make transaction monitoring more effective.</h2>
+
+                    <p>
+                        Bring transaction analysis, risk insights, and
+                        investigation workflows together with CreditGuard.
+                    </p>
+
+                    <a href="auth/register.html" class="btn btn-primary">
+                        Get Started &nbsp; →
+                    </a>
+
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <script src="shared/js/api.js"></script>
-    <script src="shared/js/session.js"></script>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
 
-    <script>
-        (function () {
-            "use strict";
+            <a href="#home" class="brand">
+                <span class="brand-icon">⬡</span>
+                Credit<span>Guard</span>
+            </a>
 
-            const DASHBOARD_URL = "dashboard/dashboard.html";
-            const LOGIN_URL = "auth/login.html";
+            <p>
+                © 2026 CreditGuard. Fraud Detection and Risk Analysis Platform.
+            </p>
 
-            const statusMessage =
-                document.getElementById("statusMessage");
+            <div class="footer-links">
+                <a href="#features">Features</a>
+                <a href="auth/login.html">Login</a>
+                <a href="auth/register.html">Register</a>
+            </div>
 
-            const loader =
-                document.getElementById("loader");
-
-            const errorMessage =
-                document.getElementById("errorMessage");
-
-            const retryButton =
-                document.getElementById("retryButton");
-
-            function showError() {
-                loader.hidden = true;
-                statusMessage.hidden = true;
-                errorMessage.hidden = false;
-                retryButton.hidden = false;
-            }
-
-            function initializeApp() {
-                try {
-                    if (!window.CreditGuardSession) {
-                        throw new Error("Session module not loaded.");
-                    }
-
-                    statusMessage.textContent =
-                        "Checking your session...";
-
-                    const user =
-                        window.CreditGuardSession.getUser();
-
-                    if (user) {
-                        statusMessage.textContent =
-                            "Opening your dashboard...";
-
-                        window.location.replace(DASHBOARD_URL);
-                    } else {
-                        statusMessage.textContent =
-                            "Redirecting to login...";
-
-                        window.location.replace(LOGIN_URL);
-                    }
-
-                } catch (error) {
-                    console.error(
-                        "CreditGuard initialization error:",
-                        error
-                    );
-
-                    showError();
-                }
-            }
-
-            initializeApp();
-        })();
-    </script>
+        </div>
+    </footer>
 
 </body>
 </html>
-

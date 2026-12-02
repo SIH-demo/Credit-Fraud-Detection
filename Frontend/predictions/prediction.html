@@ -5,802 +5,1392 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
 
     <title>Fraud Prediction | CreditGuard</title>
 
-    <link rel="stylesheet" href="prediction.css">
-    <link rel="stylesheet" href="../shared/css/components.css">
-    <link rel="stylesheet" href="../shared/css/layout.css">
     <link rel="stylesheet" href="../shared/css/style.css">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="prediction.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #172b4d;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* ==============================
+           MAIN CONTENT
+        ============================== */
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 1550px;
+            padding: 28px 35px 40px;
+            margin: auto;
+        }
+
+        /* Sections */
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            color: #172b4d;
+            font-size: 16px;
+        }
+
+        .section-header p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        /* Messages */
+
+        .page-message {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1e40af;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .page-message.success {
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .page-message.error {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* Prediction layout */
+
+        .prediction-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 270px;
+            align-items: start;
+            gap: 18px;
+        }
+
+        .prediction-form-card,
+        .prediction-info-card,
+        .result-card,
+        .result-details-card,
+        .explanation-card,
+        .history-filter-card,
+        .history-table-card,
+        .history-details-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            background: white;
+            box-shadow: 0 3px 12px rgba(15,23,42,.035);
+        }
+
+        .prediction-form-card {
+            padding: 23px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            min-height: 41px;
+            padding: 10px 12px;
+            border: 1px solid #dbe3ee;
+            border-radius: 7px;
+            outline: none;
+            background: #fff;
+            color: #1e293b;
+            font-family: inherit;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #a0aec0;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-disclaimer {
+            padding: 12px 14px;
+            margin-top: 21px;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            background: #fffbeb;
+            color: #92400e;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Buttons */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 39px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(100deg, #2563eb, #0d8bdc);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            border: 1px solid #dbe3ee;
+            background: white;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Information card */
+
+        .prediction-info-card {
+            position: sticky;
+            top: 20px;
+            padding: 23px 20px;
+            border: 1px solid #dbeafe;
+            border-radius: 11px;
+            background: linear-gradient(150deg, #eff6ff, #ffffff 75%);
+        }
+
+        .info-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 49px;
+            height: 49px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            background: #dbeafe;
+            font-size: 23px;
+        }
+
+        .prediction-info-card h3 {
+            margin: 0 0 10px;
+            color: #172b4d;
+            font-size: 16px;
+        }
+
+        .prediction-info-card > p {
+            margin: 0;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .info-points {
+            display: grid;
+            gap: 13px;
+            padding-top: 19px;
+            margin-top: 19px;
+            border-top: 1px solid #dbeafe;
+        }
+
+        .info-points div {
+            color: #334155;
+            font-size: 11px;
+        }
+
+        .info-points div::first-letter {
+            color: #2563eb;
+        }
+
+        /* Prediction result */
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 17px;
+        }
+
+        .result-card {
+            padding: 20px;
+        }
+
+        .result-label {
+            display: block;
+            margin-bottom: 12px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .result-card h2 {
+            margin: 0;
+            color: #172b4d;
+            font-size: 25px;
+            overflow-wrap: anywhere;
+        }
+
+        .result-card p {
+            margin: 10px 0 0;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .risk-progress {
+            height: 7px;
+            overflow: hidden;
+            margin-top: 13px;
+            border-radius: 10px;
+            background: #e2e8f0;
+        }
+
+        .risk-progress-bar {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #3b82f6, #ef4444);
+            transition: width .4s ease;
+        }
+
+        .result-details-card,
+        .explanation-card {
+            padding: 21px;
+            margin-bottom: 15px;
+        }
+
+        .result-details-card h3,
+        .explanation-card h3 {
+            margin: 0 0 17px;
+            color: #172b4d;
+            font-size: 14px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .detail-item {
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #edf1f6;
+            border-radius: 8px;
+            background: #fbfcfe;
+        }
+
+        .detail-item span {
+            display: block;
+            margin-bottom: 8px;
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .detail-item strong {
+            display: block;
+            color: #172b4d;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .explanation-card p {
+            margin: 0;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .result-disclaimer {
+            padding: 13px 15px;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            background: #fffbeb;
+            color: #92400e;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* Prediction history */
+
+        .history-filter-card {
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .history-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .history-filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .history-table-card {
+            overflow: hidden;
+        }
+
+        .history-table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 17px 19px;
+            border-bottom: 1px solid #edf1f6;
+        }
+
+        .history-table-header h3 {
+            margin: 0;
+            color: #172b4d;
+            font-size: 13px;
+        }
+
+        .history-table-header span {
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .history-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        .history-table th {
+            padding: 13px 15px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 650;
+            text-align: left;
+        }
+
+        .history-table td {
+            padding: 13px 15px;
+            border-top: 1px solid #edf1f6;
+            color: #334155;
+            font-size: 11px;
+        }
+
+        .history-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .history-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 18px;
+            border-top: 1px solid #edf1f6;
+        }
+
+        .history-pagination > span {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .history-pagination-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* History details */
+
+        .history-details-card {
+            padding: 22px;
+            margin-top: 18px;
+        }
+
+        .history-details-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .history-explanation-section {
+            margin-top: 25px;
+        }
+
+        .history-explanation-section h3 {
+            margin: 0 0 8px;
+            color: #172b4d;
+            font-size: 14px;
+        }
+
+        .history-explanation-section > p {
+            margin: 0 0 15px;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+
+        .page-footer {
+            padding: 20px 0 5px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .page-footer p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 1200px) {
+            .prediction-layout {
+                grid-template-columns: minmax(0, 1fr) 230px;
+            }
+
+            .history-filter-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .details-grid,
+            .history-details-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .content-wrapper {
+                padding: 23px 18px 35px;
+            }
+
+            .prediction-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .prediction-info-card {
+                position: static;
+            }
+
+            .info-points {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .content-wrapper {
+                padding: 19px 15px 30px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .content-wrapper {
+                padding: 19px 12px 28px;
+            }
+
+            .form-grid,
+            .result-grid,
+            .history-filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .prediction-form-card {
+                padding: 16px;
+            }
+
+            .result-card {
+                padding: 16px;
+            }
+
+            .details-grid,
+            .history-details-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+
+            .history-pagination {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .history-filter-actions {
+                flex-direction: column-reverse;
+            }
+
+            .history-filter-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="app-container">
+    <div class="dashboard-container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="creditGuardSidebar">
 
-        <div class="logo">
-            <h2>CreditGuard</h2>
-            <span>Fraud Detection System</span>
-        </div>
-
-        <nav class="nav-menu">
-            <a href="../dashboard/dashboard.html">Dashboard</a>
-            <a href="../transactions/transactions.html">Transactions</a>
-            <a href="prediction.html" class="active">Fraud Prediction</a>
-            <a href="../batch-analysis/batch-analysis.html">Batch Analysis</a>
-            <a href="../investigations/investigations.html">Investigations</a>
-            <a href="../model-analytics/model-analytics.html">Model Analytics</a>
-            <a href="../reports/reports.html">Reports</a>
-            <a href="../settings/settings.html">Settings</a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <p>CreditGuard v1.0</p>
-        </div>
-
-    </aside>
-
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <!-- TOPBAR -->
-        <header class="topbar">
-
-            <div>
-                <h1>Fraud Prediction</h1>
-                <p>Analyze a transaction and identify potential fraud risk</p>
+            <div class="logo">
+                <h2>CreditGuard</h2>
+                <span>Fraud Detection System</span>
             </div>
 
-            <div class="topbar-actions">
-                <span class="user-name">Analyst</span>
+            <nav class="sidebar-nav">
+
+                <a href="../dashboard/dashboard.html" class="nav-link">
+                    Dashboard
+                </a>
+
+                <a href="../transactions/transactions.html" class="nav-link">
+                    Transactions
+                </a>
+
+                <a href="prediction.html" class="nav-link active">
+                    Fraud Prediction
+                </a>
+
+                <a href="../batch-analysis/batch-analysis.html" class="nav-link">
+                    Batch Analysis
+                </a>
+
+                <a href="../investigations/investigations.html" class="nav-link">
+                    Investigations
+                </a>
+
+                <a href="../model-analytics/model-analytics.html" class="nav-link">
+                    Model Analytics
+                </a>
+
+                <a href="../reports/reports.html" class="nav-link">
+                    Reports
+                </a>
+
+                <a href="../settings/settings.html"
+                   class="nav-link"
+                   data-role="ADMIN">
+                    Settings
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="../auth/login.html"
+                   id="logoutButton"
+                   class="logout-btn"
+                   data-logout>
+                    Logout
+                </a>
             </div>
 
-        </header>
+        </aside>
 
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
 
-        <!-- MESSAGE -->
-        <div id="pageMessage"
-             class="page-message"
-             role="status"
-             aria-live="polite">
-        </div>
+            <!-- NAVBAR -->
+            <header class="topbar">
 
+                <div class="topbar-left">
 
-        <!-- PREDICTION FORM -->
-        <section class="section">
+                    <button
+                        type="button"
+                        class="sidebar-toggle"
+                        id="sidebarToggle"
+                        aria-label="Open navigation"
+                        aria-controls="creditGuardSidebar"
+                        aria-expanded="false">
+                        ☰
+                    </button>
 
-            <div class="section-header">
-                <div>
-                    <h2>Transaction Details</h2>
-                    <p>Enter transaction information for fraud analysis</p>
+                    <div>
+                        <h3>Fraud Prediction</h3>
+                        <p>Analyze transactions and identify potential fraud risk</p>
+                    </div>
+
                 </div>
-            </div>
 
+                <div class="user-profile">
 
-            <div class="prediction-layout">
+                    <div class="user-details">
+                        <span data-user-name>CreditGuard User</span>
+                        <small data-user-role>User</small>
+                    </div>
 
-                <div class="prediction-form-card">
+                </div>
 
-                    <form id="predictionForm">
+            </header>
 
-                        <div class="form-grid">
+            <div class="content-wrapper">
 
-                            <!-- Transaction Reference -->
-                            <div class="form-group">
-                                <label for="externalReference">
-                                    Transaction Reference
-                                </label>
+                <!-- MESSAGE -->
+                <div
+                    id="pageMessage"
+                    class="page-message"
+                    role="status"
+                    aria-live="polite">
+                </div>
 
-                                <input
-                                    type="text"
-                                    id="externalReference"
-                                    name="externalReference"
-                                    placeholder="Enter transaction reference"
-                                    maxlength="100"
-                                >
+                <!-- PREDICTION FORM -->
+                <section class="section">
+
+                    <div class="section-header">
+                        <div>
+                            <h2>Transaction Details</h2>
+                            <p>Enter transaction information for fraud analysis</p>
+                        </div>
+                    </div>
+
+                    <div class="prediction-layout">
+
+                        <div class="prediction-form-card">
+
+                            <form id="predictionForm">
+
+                                <div class="form-grid">
+
+                                    <div class="form-group">
+                                        <label for="externalReference">Transaction Reference</label>
+                                        <input
+                                            type="text"
+                                            id="externalReference"
+                                            name="externalReference"
+                                            placeholder="Enter transaction reference"
+                                            maxlength="100">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="amount">Transaction Amount *</label>
+                                        <input
+                                            type="number"
+                                            id="amount"
+                                            name="amount"
+                                            placeholder="Enter amount"
+                                            min="0.01"
+                                            step="0.01"
+                                            required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="currency">Currency *</label>
+                                        <select id="currency" name="currency" required>
+                                            <option value="">Select Currency</option>
+                                            <option value="INR">INR</option>
+                                            <option value="USD">USD</option>
+                                            <option value="EUR">EUR</option>
+                                            <option value="GBP">GBP</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="transactionTime">Transaction Date &amp; Time *</label>
+                                        <input
+                                            type="datetime-local"
+                                            id="transactionTime"
+                                            name="transactionTime"
+                                            required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="merchantName">Merchant Name *</label>
+                                        <input
+                                            type="text"
+                                            id="merchantName"
+                                            name="merchantName"
+                                            placeholder="Enter merchant name"
+                                            maxlength="150"
+                                            required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="merchant">ML Merchant ID *</label>
+                                        <select id="merchant" name="merchant" required>
+                                            <option value="">Select Merchant ID</option>
+                                            <option value="M1053599405">M1053599405</option>
+                                            <option value="M117188757">M117188757</option>
+                                            <option value="M1198415165">M1198415165</option>
+                                            <option value="M1294758098">M1294758098</option>
+                                            <option value="M1313686961">M1313686961</option>
+                                            <option value="M1352454843">M1352454843</option>
+                                            <option value="M1353266412">M1353266412</option>
+                                            <option value="M1400236507">M1400236507</option>
+                                            <option value="M1416436880">M1416436880</option>
+                                            <option value="M151143676">M151143676</option>
+                                            <option value="M1535107174">M1535107174</option>
+                                            <option value="M1600850729">M1600850729</option>
+                                            <option value="M1649169323">M1649169323</option>
+                                            <option value="M1726401631">M1726401631</option>
+                                            <option value="M17379832">M17379832</option>
+                                            <option value="M1741626453">M1741626453</option>
+                                            <option value="M1748431652">M1748431652</option>
+                                            <option value="M1788569036">M1788569036</option>
+                                            <option value="M1823072687">M1823072687</option>
+                                            <option value="M1842530320">M1842530320</option>
+                                            <option value="M1872033263">M1872033263</option>
+                                            <option value="M1873032707">M1873032707</option>
+                                            <option value="M1888755466">M1888755466</option>
+                                            <option value="M1913465890">M1913465890</option>
+                                            <option value="M1946091778">M1946091778</option>
+                                            <option value="M2011752106">M2011752106</option>
+                                            <option value="M2080407379">M2080407379</option>
+                                            <option value="M209847108">M209847108</option>
+                                            <option value="M2122776122">M2122776122</option>
+                                            <option value="M348875670">M348875670</option>
+                                            <option value="M348934600">M348934600</option>
+                                            <option value="M349281107">M349281107</option>
+                                            <option value="M3697346">M3697346</option>
+                                            <option value="M45060432">M45060432</option>
+                                            <option value="M480139044">M480139044</option>
+                                            <option value="M495352832">M495352832</option>
+                                            <option value="M50039827">M50039827</option>
+                                            <option value="M547558035">M547558035</option>
+                                            <option value="M677738360">M677738360</option>
+                                            <option value="M692898500">M692898500</option>
+                                            <option value="M732195782">M732195782</option>
+                                            <option value="M78078399">M78078399</option>
+                                            <option value="M840466850">M840466850</option>
+                                            <option value="M855959430">M855959430</option>
+                                            <option value="M857378720">M857378720</option>
+                                            <option value="M85975013">M85975013</option>
+                                            <option value="M923029380">M923029380</option>
+                                            <option value="M933210764">M933210764</option>
+                                            <option value="M97925176">M97925176</option>
+                                            <option value="M980657600">M980657600</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="step">BankSim Step *</label>
+                                        <input
+                                            type="number"
+                                            id="step"
+                                            name="step"
+                                            min="0"
+                                            max="179"
+                                            step="1"
+                                            placeholder="0 - 179"
+                                            required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="age">Age Code *</label>
+                                        <select id="age" name="age" required>
+                                            <option value="">Select Age Code</option>
+                                            <option value="0">Under 15</option>
+                                            <option value="1">15-25</option>
+                                            <option value="2">25-35</option>
+                                            <option value="3">35-45</option>
+                                            <option value="4">45-55</option>
+                                            <option value="5">55-65</option>
+                                            <option value="6">Above 65</option>
+                                            <option value="U">U</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="gender">Gender Code *</label>
+                                        <select id="gender" name="gender" required>
+                                            <option value="">Select Gender Code</option>
+                                            <option value="E">Others</option>
+                                            <option value="F">Female</option>
+                                            <option value="M">Male</option>
+                                            <option value="U">Unknown</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="category">Transaction Category *</label>
+                                        <select id="category" name="category" required>
+                                            <option value="">Select Category</option>
+                                            <option value="es_barsandrestaurants">Bars and Restaurants</option>
+                                            <option value="es_contents">Contents</option>
+                                            <option value="es_fashion">Fashion</option>
+                                            <option value="es_food">Food</option>
+                                            <option value="es_health">Health</option>
+                                            <option value="es_home">Home</option>
+                                            <option value="es_hotelservices">Hotel Services</option>
+                                            <option value="es_hyper">Hyper</option>
+                                            <option value="es_leisure">Leisure</option>
+                                            <option value="es_otherservices">Other Services</option>
+                                            <option value="es_sportsandtoys">Sports and Toys</option>
+                                            <option value="es_tech">Technology</option>
+                                            <option value="es_transportation">Transportation</option>
+                                            <option value="es_travel">Travel</option>
+                                            <option value="es_wellnessandbeauty">Wellness and Beauty</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="country">Country *</label>
+                                        <input
+                                            type="text"
+                                            id="country"
+                                            name="country"
+                                            placeholder="Enter country"
+                                            maxlength="100"
+                                            required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="maskedCardLast4">Card Last Four Digits</label>
+                                        <input
+                                            type="text"
+                                            id="maskedCardLast4"
+                                            name="maskedCardLast4"
+                                            placeholder="1234"
+                                            maxlength="4"
+                                            pattern="[0-9]{4}"
+                                            inputmode="numeric">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="transactionStatus">Transaction Status</label>
+                                        <select
+                                            id="transactionStatus"
+                                            name="transactionStatus">
+                                            <option value="PENDING">Pending</option>
+                                            <option value="COMPLETED">Completed</option>
+                                            <option value="FAILED">Failed</option>
+                                        </select>
+                                    </div>
+
+                                </div>
+
+                                <div class="form-disclaimer">
+                                    <strong>Security notice:</strong>
+                                    Do not enter a full card number, CVV, PIN,
+                                    password, or other sensitive payment credentials.
+                                </div>
+
+                                <div class="form-actions">
+
+                                    <button
+                                        type="reset"
+                                        class="btn btn-secondary"
+                                        id="resetButton">
+                                        Clear Form
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary"
+                                        id="predictButton">
+                                        Analyze Transaction
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                        <!-- INFORMATION CARD -->
+                        <div class="prediction-info-card">
+
+                            <div class="info-icon">🛡️</div>
+
+                            <h3>AI Fraud Detection</h3>
+
+                            <p>
+                                CreditGuard analyzes transaction information using
+                                a machine learning model to estimate potential
+                                fraudulent activity.
+                            </p>
+
+                            <div class="info-points">
+                                <div>✓ Transaction risk assessment</div>
+                                <div>✓ Risk score generation</div>
+                                <div>✓ Model-based prediction</div>
+                                <div>✓ Fraud investigation support</div>
                             </div>
 
+                        </div>
 
-                            <!-- Amount -->
-                            <div class="form-group">
-                                <label for="amount">
-                                    Transaction Amount *
-                                </label>
+                    </div>
 
-                                <input
-                                    type="number"
-                                    id="amount"
-                                    name="amount"
-                                    placeholder="Enter amount"
-                                    min="0.01"
-                                    step="0.01"
-                                    required
-                                >
+                </section>
+
+                <!-- PREDICTION RESULT -->
+                <section class="section" id="predictionResultSection" hidden>
+
+                    <div class="section-header">
+                        <div>
+                            <h2>Prediction Result</h2>
+                            <p>Machine learning analysis of the transaction</p>
+                        </div>
+                    </div>
+
+                    <div class="result-grid">
+
+                        <div class="result-card">
+                            <span class="result-label">Risk Level</span>
+                            <h2 id="riskLevel">--</h2>
+                            <p>Estimated transaction risk</p>
+                        </div>
+
+                        <div class="result-card">
+                            <span class="result-label">Risk Score</span>
+                            <h2 id="riskScore">--</h2>
+
+                            <div class="risk-progress">
+                                <div
+                                    class="risk-progress-bar"
+                                    id="riskProgressBar"
+                                    style="width: 0%">
+                                </div>
                             </div>
 
+                            <p>Score range: 0 to 1</p>
+                        </div>
 
-                            <!-- Currency -->
+                        <div class="result-card">
+                            <span class="result-label">Prediction</span>
+                            <h2 id="predictionLabel">--</h2>
+                            <p>Model prediction output</p>
+                        </div>
+
+                    </div>
+
+                    <div class="result-details-card">
+
+                        <h3>Model Information</h3>
+
+                        <div class="details-grid">
+
+                            <div class="detail-item">
+                                <span>Model Version</span>
+                                <strong id="resultModelVersion">--</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span>Threshold Used</span>
+                                <strong id="resultThreshold">--</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span>Prediction Date</span>
+                                <strong id="predictionDate">--</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span>Transaction ID</span>
+                                <strong id="resultTransactionId">--</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="explanation-card">
+
+                        <h3>Prediction Explanation</h3>
+
+                        <p id="predictionExplanation">
+                            No explanation available.
+                        </p>
+
+                    </div>
+
+                    <div class="result-disclaimer">
+                        <strong>Important:</strong>
+                        A high risk score indicates a higher estimated probability
+                        of fraud. It does not prove that a transaction is fraudulent.
+                        Review the transaction before taking action.
+                    </div>
+
+                </section>
+
+                <!-- PREDICTION HISTORY -->
+                <section class="section" id="predictionHistorySection">
+
+                    <div class="section-header">
+                        <div>
+                            <h2>Prediction History</h2>
+                            <p>Review previous fraud predictions, apply filters and inspect explanations</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            id="refreshHistoryButton">
+                            Refresh History
+                        </button>
+                    </div>
+
+                    <!-- HISTORY MESSAGE -->
+                    <div
+                        id="historyMessage"
+                        class="page-message"
+                        role="status"
+                        aria-live="polite"
+                        hidden>
+                    </div>
+
+                    <!-- FILTERS -->
+                    <div class="history-filter-card">
+
+                        <div class="history-filter-grid">
+
                             <div class="form-group">
-                                <label for="currency">
-                                    Currency *
-                                </label>
-
-                                <select id="currency" name="currency" required>
-                                    <option value="">Select Currency</option>
-                                    <option value="INR">INR</option>
-                                    <option value="USD">USD</option>
-                                    <option value="EUR">EUR</option>
-                                    <option value="GBP">GBP</option>
+                                <label for="historyRiskFilter">Risk Level</label>
+                                <select id="historyRiskFilter">
+                                    <option value="">All Risk Levels</option>
+                                    <option value="LOW">Low</option>
+                                    <option value="MEDIUM">Medium</option>
+                                    <option value="HIGH">High</option>
                                 </select>
                             </div>
 
-
-                            <!-- Transaction Time -->
                             <div class="form-group">
-                                <label for="transactionTime">
-                                    Transaction Date & Time *
-                                </label>
+                                <label for="historyPredictionFilter">Prediction</label>
+                                <select id="historyPredictionFilter">
+                                    <option value="">All Predictions</option>
+                                    <option value="0">Legitimate (0)</option>
+                                    <option value="1">Fraud (1)</option>
+                                </select>
+                            </div>
 
+                            <div class="form-group">
+                                <label for="historyReferenceFilter">Transaction Reference</label>
+                                <input
+                                    type="text"
+                                    id="historyReferenceFilter"
+                                    placeholder="Search reference"
+                                    maxlength="100">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="historyStartDate">Prediction Start Date</label>
                                 <input
                                     type="datetime-local"
-                                    id="transactionTime"
-                                    name="transactionTime"
-                                    required
-                                >
+                                    id="historyStartDate">
                             </div>
 
-
-                            <!-- Actual Merchant Name -->
                             <div class="form-group">
-                                <label for="merchantName">
-                                    Merchant Name *
-                                </label>
-
+                                <label for="historyEndDate">Prediction End Date</label>
                                 <input
-                                    type="text"
-                                    id="merchantName"
-                                    name="merchantName"
-                                    placeholder="Enter merchant name"
-                                    maxlength="150"
-                                    required
-                                >
-                            </div>
-
-
-                            <!-- BankSim Merchant ID for ML -->
-                            <div class="form-group">
-                                <label for="merchant">
-                                    ML Merchant ID *
-                                </label>
-
-                                <select id="merchant" name="merchant" required>
-                                    <option value="">Select Merchant ID</option>
-                                    <option value="M1053599405">M1053599405</option>
-                                    <option value="M117188757">M117188757</option>
-                                    <option value="M1198415165">M1198415165</option>
-                                    <option value="M1294758098">M1294758098</option>
-                                    <option value="M1313686961">M1313686961</option>
-                                    <option value="M1352454843">M1352454843</option>
-                                    <option value="M1353266412">M1353266412</option>
-                                    <option value="M1400236507">M1400236507</option>
-                                    <option value="M1416436880">M1416436880</option>
-                                    <option value="M151143676">M151143676</option>
-                                    <option value="M1535107174">M1535107174</option>
-                                    <option value="M1600850729">M1600850729</option>
-                                    <option value="M1649169323">M1649169323</option>
-                                    <option value="M1726401631">M1726401631</option>
-                                    <option value="M17379832">M17379832</option>
-                                    <option value="M1741626453">M1741626453</option>
-                                    <option value="M1748431652">M1748431652</option>
-                                    <option value="M1788569036">M1788569036</option>
-                                    <option value="M1823072687">M1823072687</option>
-                                    <option value="M1842530320">M1842530320</option>
-                                    <option value="M1872033263">M1872033263</option>
-                                    <option value="M1873032707">M1873032707</option>
-                                    <option value="M1888755466">M1888755466</option>
-                                    <option value="M1913465890">M1913465890</option>
-                                    <option value="M1946091778">M1946091778</option>
-                                    <option value="M2011752106">M2011752106</option>
-                                    <option value="M2080407379">M2080407379</option>
-                                    <option value="M209847108">M209847108</option>
-                                    <option value="M2122776122">M2122776122</option>
-                                    <option value="M348875670">M348875670</option>
-                                    <option value="M348934600">M348934600</option>
-                                    <option value="M349281107">M349281107</option>
-                                    <option value="M3697346">M3697346</option>
-                                    <option value="M45060432">M45060432</option>
-                                    <option value="M480139044">M480139044</option>
-                                    <option value="M495352832">M495352832</option>
-                                    <option value="M50039827">M50039827</option>
-                                    <option value="M547558035">M547558035</option>
-                                    <option value="M677738360">M677738360</option>
-                                    <option value="M692898500">M692898500</option>
-                                    <option value="M732195782">M732195782</option>
-                                    <option value="M78078399">M78078399</option>
-                                    <option value="M840466850">M840466850</option>
-                                    <option value="M855959430">M855959430</option>
-                                    <option value="M857378720">M857378720</option>
-                                    <option value="M85975013">M85975013</option>
-                                    <option value="M923029380">M923029380</option>
-                                    <option value="M933210764">M933210764</option>
-                                    <option value="M97925176">M97925176</option>
-                                    <option value="M980657600">M980657600</option>
-                                </select>
-                            </div>
-
-
-                            <!-- ML Feature: Step -->
-                            <div class="form-group">
-                                <label for="step">BankSim Step *</label>
-                                <input
-                                    type="number"
-                                    id="step"
-                                    name="step"
-                                    min="0"
-                                    max="179"
-                                    step="1"
-                                    placeholder="0 - 179"
-                                    required
-                                >
-                            </div>
-
-
-                            <!-- ML Feature: Age -->
-                            <div class="form-group">
-                                <label for="age">Age Code *</label>
-                                <select id="age" name="age" required>
-                                    <option value="">Select Age Code</option>
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                    <option value="5">5</option>
-                                    <option value="6">6</option>
-                                    <option value="U">U</option>
-                                </select>
-                            </div>
-
-
-                            <!-- ML Feature: Gender -->
-                            <div class="form-group">
-                                <label for="gender">Gender Code *</label>
-                                <select id="gender" name="gender" required>
-                                    <option value="">Select Gender Code</option>
-                                    <option value="E">E</option>
-                                    <option value="F">F</option>
-                                    <option value="M">M</option>
-                                    <option value="U">U</option>
-                                </select>
-                            </div>
-
-
-                            <!-- ML Feature: Category -->
-                            <div class="form-group">
-                                <label for="category">Transaction Category *</label>
-                                <select id="category" name="category" required>
-                                    <option value="">Select Category</option>
-                                    <option value="es_barsandrestaurants">Bars and Restaurants</option>
-                                    <option value="es_contents">Contents</option>
-                                    <option value="es_fashion">Fashion</option>
-                                    <option value="es_food">Food</option>
-                                    <option value="es_health">Health</option>
-                                    <option value="es_home">Home</option>
-                                    <option value="es_hotelservices">Hotel Services</option>
-                                    <option value="es_hyper">Hyper</option>
-                                    <option value="es_leisure">Leisure</option>
-                                    <option value="es_otherservices">Other Services</option>
-                                    <option value="es_sportsandtoys">Sports and Toys</option>
-                                    <option value="es_tech">Technology</option>
-                                    <option value="es_transportation">Transportation</option>
-                                    <option value="es_travel">Travel</option>
-                                    <option value="es_wellnessandbeauty">Wellness and Beauty</option>
-                                </select>
-                            </div>
-
-
-                            <!-- Country -->
-                            <div class="form-group">
-                                <label for="country">
-                                    Country *
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="country"
-                                    name="country"
-                                    placeholder="Enter country"
-                                    maxlength="100"
-                                    required
-                                >
-                            </div>
-
-
-                            <!-- Masked Card -->
-                            <div class="form-group">
-                                <label for="maskedCardLast4">
-                                    Card Last Four Digits
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="maskedCardLast4"
-                                    name="maskedCardLast4"
-                                    placeholder="1234"
-                                    maxlength="4"
-                                    pattern="[0-9]{4}"
-                                    inputmode="numeric"
-                                >
-                            </div>
-
-
-                            <!-- Transaction Status -->
-                            <div class="form-group">
-                                <label for="transactionStatus">
-                                    Transaction Status
-                                </label>
-
-                                <select
-                                    id="transactionStatus"
-                                    name="transactionStatus"
-                                >
-                                    <option value="PENDING">Pending</option>
-                                    <option value="COMPLETED">Completed</option>
-                                    <option value="FAILED">Failed</option>
-                                </select>
+                                    type="datetime-local"
+                                    id="historyEndDate">
                             </div>
 
                         </div>
 
-
-                        <!-- DISCLAIMER -->
-                        <div class="form-disclaimer">
-                            <strong>Security notice:</strong>
-                            Do not enter a full card number, CVV, PIN,
-                            password, or other sensitive payment credentials.
-                        </div>
-
-
-                        <!-- BUTTONS -->
-                        <div class="form-actions">
+                        <div class="history-filter-actions">
 
                             <button
-                                type="reset"
+                                type="button"
                                 class="btn btn-secondary"
-                                id="resetButton"
-                            >
-                                Clear Form
+                                id="resetHistoryFilters">
+                                Reset Filters
                             </button>
 
                             <button
-                                type="submit"
+                                type="button"
                                 class="btn btn-primary"
-                                id="predictButton"
-                            >
-                                Analyze Transaction
+                                id="applyHistoryFilters">
+                                Apply Filters
                             </button>
 
                         </div>
 
-                    </form>
-
-                </div>
-
-
-                <!-- INFORMATION CARD -->
-                <div class="prediction-info-card">
-
-                    <div class="info-icon">🛡️</div>
-
-                    <h3>AI Fraud Detection</h3>
-
-                    <p>
-                        CreditGuard analyzes transaction information using
-                        a machine learning model to estimate potential
-                        fraudulent activity.
-                    </p>
-
-                    <div class="info-points">
-                        <div>✓ Transaction risk assessment</div>
-                        <div>✓ Risk score generation</div>
-                        <div>✓ Model-based prediction</div>
-                        <div>✓ Fraud investigation support</div>
                     </div>
 
-                </div>
+                    <!-- HISTORY TABLE -->
+                    <div class="history-table-card">
 
-            </div>
-
-        </section>
-
-
-        <!-- PREDICTION RESULT -->
-        <section class="section" id="predictionResultSection" hidden>
-
-            <div class="section-header">
-                <div>
-                    <h2>Prediction Result</h2>
-                    <p>Machine learning analysis of the transaction</p>
-                </div>
-            </div>
-
-
-            <div class="result-grid">
-
-                <!-- Risk Level -->
-                <div class="result-card">
-                    <span class="result-label">Risk Level</span>
-
-                    <h2 id="riskLevel">--</h2>
-
-                    <p>Estimated transaction risk</p>
-                </div>
-
-
-                <!-- Risk Score -->
-                <div class="result-card">
-                    <span class="result-label">Risk Score</span>
-
-                    <h2 id="riskScore">--</h2>
-
-                    <div class="risk-progress">
-                        <div
-                            class="risk-progress-bar"
-                            id="riskProgressBar"
-                            style="width: 0%">
+                        <div class="history-table-header">
+                            <h3>Prediction Records</h3>
+                            <span id="historyRecordCount">0 records</span>
                         </div>
+
+                        <div class="history-table-wrapper">
+
+                            <table class="history-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Transaction Reference</th>
+                                        <th>Amount</th>
+                                        <th>Risk Score</th>
+                                        <th>Risk Level</th>
+                                        <th>Prediction</th>
+                                        <th>Predicted At</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="predictionHistoryTableBody">
+                                    <tr>
+                                        <td colspan="7">Loading prediction history...</td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <!-- PAGINATION -->
+                        <div class="history-pagination">
+
+                            <span id="historyPaginationInfo">
+                                Page 0 of 0
+                            </span>
+
+                            <div class="history-pagination-actions">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    id="historyPreviousPage"
+                                    disabled>
+                                    Previous
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    id="historyNextPage"
+                                    disabled>
+                                    Next
+                                </button>
+
+                            </div>
+
+                        </div>
+
                     </div>
 
-                    <p>Score range: 0 to 1</p>
-                </div>
+                    <!-- SELECTED PREDICTION DETAILS -->
+                    <section
+                        class="history-details-card"
+                        id="historyDetailsSection"
+                        hidden>
 
+                        <div class="section-header">
+                            <div>
+                                <h2>Prediction Details</h2>
+                                <p>Transaction information and model explanation</p>
+                            </div>
 
-                <!-- Prediction -->
-                <div class="result-card">
-                    <span class="result-label">Prediction</span>
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="closeHistoryDetails">
+                                Close Details
+                            </button>
+                        </div>
 
-                    <h2 id="predictionLabel">--</h2>
+                        <div class="history-details-grid">
 
-                    <p>Model prediction output</p>
-                </div>
+                            <div class="detail-item">
+                                <span>Transaction Reference</span>
+                                <strong id="detailTransactionReference">--</strong>
+                            </div>
 
-            </div>
+                            <div class="detail-item">
+                                <span>Prediction ID</span>
+                                <strong id="detailPredictionId">--</strong>
+                            </div>
 
+                            <div class="detail-item">
+                                <span>Merchant Name</span>
+                                <strong id="detailMerchantName">--</strong>
+                            </div>
 
-            <!-- MODEL INFORMATION -->
-            <div class="result-details-card">
+                            <div class="detail-item">
+                                <span>Merchant ID</span>
+                                <strong id="detailMerchantId">--</strong>
+                            </div>
 
-                <h3>Model Information</h3>
+                            <div class="detail-item">
+                                <span>Category</span>
+                                <strong id="detailCategory">--</strong>
+                            </div>
 
-                <div class="details-grid">
+                            <div class="detail-item">
+                                <span>Country</span>
+                                <strong id="detailCountry">--</strong>
+                            </div>
 
-                    <div class="detail-item">
-                        <span>Model Version</span>
-                        <strong id="resultModelVersion">--</strong>
-                    </div>
+                            <div class="detail-item">
+                                <span>Transaction Time</span>
+                                <strong id="detailTransactionTime">--</strong>
+                            </div>
 
-                    <div class="detail-item">
-                        <span>Threshold Used</span>
-                        <strong id="resultThreshold">--</strong>
-                    </div>
+                            <div class="detail-item">
+                                <span>Prediction Time</span>
+                                <strong id="detailPredictedAt">--</strong>
+                            </div>
 
-                    <div class="detail-item">
-                        <span>Prediction Date</span>
-                        <strong id="predictionDate">--</strong>
-                    </div>
+                            <div class="detail-item">
+                                <span>Model Version</span>
+                                <strong id="detailModelVersion">--</strong>
+                            </div>
 
-                    <div class="detail-item">
-                        <span>Transaction ID</span>
-                        <strong id="resultTransactionId">--</strong>
-                    </div>
+                            <div class="detail-item">
+                                <span>Threshold Used</span>
+                                <strong id="detailThreshold">--</strong>
+                            </div>
 
-                </div>
+                            <div class="detail-item">
+                                <span>Correlation ID</span>
+                                <strong id="detailCorrelationId">--</strong>
+                            </div>
 
-            </div>
+                        </div>
 
+                        <!-- SHAP EXPLANATIONS -->
+                        <div class="history-explanation-section">
 
-            <!-- EXPLANATION -->
-            <div class="explanation-card">
+                            <h3>SHAP Feature Explanations</h3>
 
-                <h3>Prediction Explanation</h3>
+                            <p>
+                                These features explain which inputs contributed to the
+                                model's fraud-risk prediction.
+                            </p>
 
-                <p id="predictionExplanation">
-                    No explanation available.
-                </p>
+                            <div class="history-table-wrapper">
 
-            </div>
+                                <table class="history-table">
 
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Feature</th>
+                                            <th>Contribution</th>
+                                            <th>Impact</th>
+                                        </tr>
+                                    </thead>
 
-            <div class="result-disclaimer">
-                <strong>Important:</strong>
-                A high risk score indicates a higher estimated probability
-                of fraud. It does not prove that a transaction is fraudulent.
-                Review the transaction before taking action.
-            </div>
+                                    <tbody id="historyExplanationTableBody">
+                                        <tr>
+                                            <td colspan="4">No explanation available.</td>
+                                        </tr>
+                                    </tbody>
 
-        </section>
-<section class="section" id="predictionHistorySection">
-    <div class="section-header">
-        <div>
-            <h2>Prediction History</h2>
-            <p>Review previous fraud predictions, apply filters and inspect explanations</p>
-        </div>
+                                </table>
 
-        <button type="button" class="btn btn-secondary" id="refreshHistoryButton">
-            Refresh History
-        </button>
-    </div>
+                            </div>
 
-    <!-- HISTORY MESSAGE -->
-    <div id="historyMessage"
-         class="page-message"
-         role="status"
-         aria-live="polite"
-         hidden>
-    </div>
+                        </div>
 
-    <!-- FILTERS -->
-    <div class="history-filter-card">
+                    </section>
 
-        <div class="history-filter-grid">
+                </section>
 
-            <div class="form-group">
-                <label for="historyRiskFilter">Risk Level</label>
-                <select id="historyRiskFilter">
-                    <option value="">All Risk Levels</option>
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="historyPredictionFilter">Prediction</label>
-                <select id="historyPredictionFilter">
-                    <option value="">All Predictions</option>
-                    <option value="0">Legitimate (0)</option>
-                    <option value="1">Fraud (1)</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="historyReferenceFilter">Transaction Reference</label>
-                <input
-                    type="text"
-                    id="historyReferenceFilter"
-                    placeholder="Search reference"
-                    maxlength="100">
-            </div>
-
-            <div class="form-group">
-                <label for="historyStartDate">Prediction Start Date</label>
-                <input type="datetime-local" id="historyStartDate">
-            </div>
-
-            <div class="form-group">
-                <label for="historyEndDate">Prediction End Date</label>
-                <input type="datetime-local" id="historyEndDate">
-            </div>
-
-        </div>
-
-        <div class="history-filter-actions">
-            <button type="button" class="btn btn-secondary" id="resetHistoryFilters">
-                Reset Filters
-            </button>
-
-            <button type="button" class="btn btn-primary" id="applyHistoryFilters">
-                Apply Filters
-            </button>
-        </div>
-
-    </div>
-
-    <!-- HISTORY TABLE -->
-    <div class="history-table-card">
-
-        <div class="history-table-header">
-            <h3>Prediction Records</h3>
-            <span id="historyRecordCount">0 records</span>
-        </div>
-
-        <div class="history-table-wrapper">
-
-            <table class="history-table">
-
-                <thead>
-                    <tr>
-                        <th>Transaction Reference</th>
-                        <th>Amount</th>
-                        <th>Risk Score</th>
-                        <th>Risk Level</th>
-                        <th>Prediction</th>
-                        <th>Predicted At</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody id="predictionHistoryTableBody">
-                    <tr>
-                        <td colspan="7">Loading prediction history...</td>
-                    </tr>
-                </tbody>
-
-            </table>
-
-        </div>
-
-        <!-- PAGINATION -->
-        <div class="history-pagination">
-
-            <span id="historyPaginationInfo">
-                Page 0 of 0
-            </span>
-
-            <div class="history-pagination-actions">
-
-                <button
-                    type="button"
-                    class="btn btn-secondary"
-                    id="historyPreviousPage"
-                    disabled>
-                    Previous
-                </button>
-
-                <button
-                    type="button"
-                    class="btn btn-secondary"
-                    id="historyNextPage"
-                    disabled>
-                    Next
-                </button>
+                <!-- FOOTER -->
+                <footer class="page-footer">
+                    <p>© 2026 CreditGuard | Credit Fraud Detection System</p>
+                </footer>
 
             </div>
 
-        </div>
+        </main>
 
     </div>
 
-    <!-- SELECTED PREDICTION DETAILS -->
-    <section class="history-details-card"
-             id="historyDetailsSection"
-             hidden>
-
-        <div class="section-header">
-            <div>
-                <h2>Prediction Details</h2>
-                <p>Transaction information and model explanation</p>
-            </div>
-
-            <button
-                type="button"
-                class="btn btn-secondary"
-                id="closeHistoryDetails">
-                Close Details
-            </button>
-        </div>
-
-        <!-- TRANSACTION AND MODEL DETAILS -->
-        <div class="history-details-grid">
-
-            <div class="detail-item">
-                <span>Transaction Reference</span>
-                <strong id="detailTransactionReference">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Prediction ID</span>
-                <strong id="detailPredictionId">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Merchant Name</span>
-                <strong id="detailMerchantName">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Merchant ID</span>
-                <strong id="detailMerchantId">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Category</span>
-                <strong id="detailCategory">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Country</span>
-                <strong id="detailCountry">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Transaction Time</span>
-                <strong id="detailTransactionTime">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Prediction Time</span>
-                <strong id="detailPredictedAt">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Model Version</span>
-                <strong id="detailModelVersion">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Threshold Used</span>
-                <strong id="detailThreshold">--</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>Correlation ID</span>
-                <strong id="detailCorrelationId">--</strong>
-            </div>
-
-        </div>
-
-        <!-- SHAP EXPLANATIONS -->
-        <div class="history-explanation-section">
-
-            <h3>SHAP Feature Explanations</h3>
-
-            <p>
-                These features explain which inputs contributed to the
-                model's fraud-risk prediction.
-            </p>
-
-            <div class="history-table-wrapper">
-
-                <table class="history-table">
-
-                    <thead>
-                        <tr>
-                            <th>Rank</th>
-                            <th>Feature</th>
-                            <th>Contribution</th>
-                            <th>Impact</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="historyExplanationTableBody">
-                        <tr>
-                            <td colspan="4">No explanation available.</td>
-                        </tr>
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </section>
-
-</section>
-
-
-        <!-- FOOTER -->
-        <footer class="page-footer">
-            <p>© 2026 CreditGuard | Credit Fraud Detection System</p>
-        </footer>
-
-    </main>
-
-</div>
-
-
-<!-- SCRIPTS -->
-<script src="../shared/js/api.js"></script>
-<script src="../shared/js/session.js"></script>
-<script src="../app.js"></script>
-<script src="../shared/js/navigation.js"></script>
-<script src="prediction.js"></script>
+    <!-- SCRIPTS -->
+    <script src="../shared/js/api.js"></script>
+    <script src="../shared/js/session.js"></script>
+    <script src="../app.js"></script>
+    <script src="../shared/js/navigation.js"></script>
+    <script src="prediction.js"></script>
 
 </body>
 </html>
-

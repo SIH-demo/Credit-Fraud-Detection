@@ -67,7 +67,27 @@
 
         // Verify backend authentication when a protected page loads
 
+
 async initAuthenticationGuard() {
+
+    const currentPath = window.location.pathname.toLowerCase();
+
+    // Public pages do not require authentication.
+    const publicPages = [
+        "/",
+        "/index.html",
+        "/auth/login.html",
+        "/auth/register.html",
+        "/auth/forget.html"
+    ];
+
+    const isPublicPage = publicPages.includes(currentPath);
+
+    if (isPublicPage) {
+        return;
+    }
+
+    // All remaining pages require authentication.
     if (!window.CreditGuardSession) {
         window.location.replace("/auth/login.html");
         return;
@@ -83,9 +103,7 @@ async initAuthenticationGuard() {
             return;
         }
 
-        // Settings and Users pages are ADMIN-only.
-        const currentPath = window.location.pathname;
-
+        // Admin-only pages.
         const isAdminPage =
             /\/settings\/(settings|users)\.html$/i.test(currentPath);
 
@@ -103,6 +121,7 @@ async initAuthenticationGuard() {
         );
     }
 },
+
 
 
         // Highlight current page in sidebar

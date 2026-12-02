@@ -1,14 +1,604 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
 
     <title>Batch Analysis | CreditGuard</title>
 
     <link rel="stylesheet" href="../shared/css/style.css">
     <link rel="stylesheet" href="batch-analysis.css">
+
+    <style>
+        :root {
+            --navy: #0b1220;
+            --navy-light: #111c2e;
+            --blue: #2563eb;
+            --blue-light: #60a5fa;
+            --text: #172b4d;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --surface: #ffffff;
+            --background: #f4f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            width: 245px;
+            min-height: 100vh;
+            padding: 27px 17px 20px;
+            background: var(--navy);
+            color: #fff;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar .logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 12px;
+            margin-bottom: 42px;
+            color: #fff;
+            font-size: 23px;
+            font-weight: 750;
+            letter-spacing: -0.7px;
+        }
+
+        .sidebar .logo::before {
+            content: "🛡";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            font-size: 19px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-nav a,
+        .sidebar-bottom a {
+            display: flex;
+            align-items: center;
+            min-height: 43px;
+            padding: 0 13px;
+            border-radius: 8px;
+            color: #9aabc2;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-bottom a:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(37, 99, 235, 0.19);
+            color: #7db4ff;
+            font-weight: 650;
+            box-shadow: inset 3px 0 #3b82f6;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .sidebar-bottom a {
+            color: #fca5a5;
+        }
+
+        /* Main area */
+
+        .main-content {
+            width: calc(100% - 245px);
+            min-height: 100vh;
+            margin-left: 245px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            min-height: 95px;
+            padding: 20px 38px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar h1 {
+            margin: 0 0 6px;
+            color: #14233b;
+            font-size: 23px;
+            font-weight: 750;
+            letter-spacing: -0.6px;
+        }
+
+        .topbar p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-profile::before {
+            content: "CG";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        /* Content */
+
+        .content {
+            max-width: 1200px;
+            padding: 32px 38px 45px;
+            margin: 0 auto;
+        }
+
+        .page-intro {
+            margin-bottom: 25px;
+        }
+
+        .page-intro h2 {
+            margin: 0 0 8px;
+            color: #172b4d;
+            font-size: 19px;
+            font-weight: 750;
+        }
+
+        .page-intro p {
+            max-width: 650px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Cards */
+
+        .upload-card,
+        .instructions-card,
+        .recent-batch-card {
+            padding: 25px;
+            margin-bottom: 22px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--surface);
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+        }
+
+        .upload-heading {
+            margin-bottom: 22px;
+        }
+
+        .upload-heading h2,
+        .instructions-card h2,
+        .section-heading h2 {
+            margin: 0 0 7px;
+            color: #172b4d;
+            font-size: 16px;
+            font-weight: 750;
+        }
+
+        .upload-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* Upload area */
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 245px;
+            padding: 28px 20px;
+            border: 2px dashed #bfcee2;
+            border-radius: 12px;
+            background: #f8faff;
+            text-align: center;
+            transition: 0.2s ease;
+        }
+
+        .upload-area:hover {
+            border-color: var(--blue);
+            background: #f1f6ff;
+        }
+
+        .upload-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px;
+            height: 55px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            background: #e8f0ff;
+            color: var(--blue);
+            font-size: 29px;
+        }
+
+        .upload-area h3 {
+            margin: 0 0 8px;
+            color: #1e293b;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .upload-area > p {
+            margin: 0 0 17px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .file-requirement {
+            margin: 14px 0 0 !important;
+            color: #94a3b8 !important;
+            font-size: 11px !important;
+        }
+
+        /* Buttons */
+
+        .primary-button,
+        .secondary-button,
+        .remove-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 41px;
+            padding: 0 19px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 650;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .primary-button {
+            background: linear-gradient(100deg, #2563eb, #0d8bdc);
+            color: #fff;
+        }
+
+        .primary-button:hover {
+            background: #1d4ed8;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .secondary-button {
+            border: 1px solid #d5deea;
+            background: #fff;
+            color: #334155;
+        }
+
+        .secondary-button:hover {
+            border-color: #93b4ed;
+            background: #f5f8ff;
+        }
+
+        .remove-button {
+            min-height: 34px;
+            padding: 0 13px;
+            border: 1px solid #fecaca;
+            background: #fff5f5;
+            color: #dc2626;
+        }
+
+        .remove-button:hover {
+            background: #fee2e2;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .upload-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Selected file */
+
+        .selected-file {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px;
+            margin-top: 17px;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            background: #f5f9ff;
+        }
+
+        .file-details {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .file-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 9px;
+            background: #dbeafe;
+            color: #2563eb;
+            font-size: 19px;
+        }
+
+        .file-details strong {
+            display: block;
+            overflow-wrap: anywhere;
+            color: #1e293b;
+            font-size: 12px;
+        }
+
+        .file-details p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* Instructions */
+
+        .instructions-card h2 {
+            margin-bottom: 16px;
+        }
+
+        .instructions-card ul {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px 25px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .instructions-card li {
+            position: relative;
+            padding-left: 20px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .instructions-card li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #2563eb;
+            font-weight: 750;
+        }
+
+        /* Latest batch */
+
+        .section-heading {
+            margin-bottom: 16px;
+        }
+
+        #latestBatch {
+            padding: 16px;
+            margin-bottom: 15px;
+            border: 1px solid #e8edf5;
+            border-radius: 9px;
+            background: #f8faff;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* Status */
+
+        .upload-status {
+            padding: 13px 15px;
+            margin-top: 18px;
+            border: 1px solid #bfdbfe;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 1050px) {
+            .sidebar {
+                width: 215px;
+            }
+
+            .main-content {
+                width: calc(100% - 215px);
+                margin-left: 215px;
+            }
+
+            .content {
+                padding-right: 25px;
+                padding-left: 25px;
+            }
+
+            .topbar {
+                padding-right: 25px;
+                padding-left: 25px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .dashboard-container {
+                display: block;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .sidebar .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 7px;
+            }
+
+            .sidebar-nav a {
+                flex: 0 0 auto;
+                min-height: 38px;
+                padding: 0 12px;
+                font-size: 11px;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .main-content {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .topbar {
+                min-height: 80px;
+                padding: 17px 20px;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .topbar p {
+                max-width: 240px;
+                line-height: 1.5;
+            }
+
+            .user-profile {
+                padding: 6px;
+                font-size: 0;
+            }
+
+            .user-profile::before {
+                width: 29px;
+                height: 29px;
+                font-size: 10px;
+            }
+
+            .upload-card,
+            .instructions-card,
+            .recent-batch-card {
+                padding: 18px;
+            }
+
+            .upload-area {
+                min-height: 215px;
+            }
+
+            .instructions-card ul {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .upload-actions {
+                flex-direction: column;
+            }
+
+            .upload-actions button {
+                width: 100%;
+            }
+
+            .selected-file {
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -17,6 +607,7 @@
 
         <!-- Sidebar -->
         <aside class="sidebar">
+
             <div class="logo">
                 CreditGuard
             </div>
@@ -35,6 +626,7 @@
             <div class="sidebar-bottom">
                 <a href="../auth/login.html">Logout</a>
             </div>
+
         </aside>
 
         <!-- Main Content -->
@@ -43,7 +635,7 @@
             <header class="topbar">
                 <div>
                     <h1>Batch Analysis</h1>
-                    <p>Upload and analyze multiple transactions for fraud risk.</p>
+                    <p>Analyze multiple transactions in a single upload.</p>
                 </div>
 
                 <div class="user-profile">
@@ -51,16 +643,14 @@
                 </div>
             </header>
 
-            <!-- Page Content -->
             <section class="content">
 
                 <!-- Information -->
                 <div class="page-intro">
                     <h2>Bulk Transaction Analysis</h2>
                     <p>
-                        Upload a CSV file containing transaction data.
-                        CreditGuard will process the transactions and
-                        provide fraud prediction results.
+                        Upload a transaction CSV file to run fraud predictions
+                        across your dataset and review the results.
                     </p>
                 </div>
 
@@ -69,7 +659,7 @@
 
                     <div class="upload-heading">
                         <h2>Upload CSV File</h2>
-                        <p>Select your transaction dataset for batch analysis.</p>
+                        <p>Select your transaction dataset to begin processing.</p>
                     </div>
 
                     <form id="batchUploadForm" enctype="multipart/form-data">
@@ -130,7 +720,7 @@
 
                         </div>
 
-                        <!-- Upload Button -->
+                        <!-- Upload Actions -->
                         <div class="upload-actions">
 
                             <button
@@ -165,19 +755,19 @@
                 <!-- Instructions -->
                 <div class="instructions-card">
 
-                    <h2>Instructions</h2>
+                    <h2>Before You Upload</h2>
 
                     <ul>
                         <li>Upload a valid CSV file.</li>
-                        <li>Make sure the CSV contains the transaction features expected by the backend.</li>
-                        <li>Do not include raw card numbers, CVV, PINs, or other sensitive payment credentials.</li>
+                        <li>Include all transaction features expected by the backend.</li>
+                        <li>Never include raw card numbers, CVV, PINs, or sensitive payment credentials.</li>
                         <li>Wait for batch processing to complete.</li>
-                        <li>Open the results page to review transaction-level predictions.</li>
+                        <li>Review transaction-level predictions in the results page.</li>
                     </ul>
 
                 </div>
 
-                <!-- Recent Batch -->
+                <!-- Latest Batch -->
                 <div class="recent-batch-card">
 
                     <div class="section-heading">
@@ -211,4 +801,3 @@
 
 </body>
 </html>
-
